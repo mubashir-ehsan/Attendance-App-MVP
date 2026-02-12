@@ -163,6 +163,7 @@ const ReportsScreen: React.FC = () => {
           width={Dimensions.get('window').width - 40}
           height={220}
           yAxisLabel=""
+          yAxisSuffix=""
           chartConfig={{
             backgroundColor: '#ffffff',
             backgroundGradientFrom: '#ffffff',

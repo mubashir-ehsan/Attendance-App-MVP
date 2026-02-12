@@ -25,9 +25,9 @@ const AttendanceForm: React.FC<AttendanceFormProps> = ({ onSubmitSuccess, employ
     if (!employees || employees.length === 0) {
       loadEmployees();
     } else {
-      setFilteredEmployees(employees);
+      setFilteredEmployees([...employees]); // Create a new array to avoid reference issues
     }
-  }, [employees]);
+  }, [!!employees, employees?.length]);
 
   const loadEmployees = async () => {
     // In a real app, this would fetch from your backend or Google Sheets
@@ -50,11 +50,18 @@ const AttendanceForm: React.FC<AttendanceFormProps> = ({ onSubmitSuccess, employ
   const handleEmployeeSearch = (query: string) => {
     setSearchQuery(query);
     if (!query.trim()) {
-      setFilteredEmployees(employees);
+      setFilteredEmployees(employees || []);
       return;
     }
 
-    const filtered = employees.filter(emp =>
+    const employeesToFilter = employees || filteredEmployees;
+    
+    if (!employeesToFilter || employeesToFilter.length === 0) {
+      setFilteredEmployees([]);
+      return;
+    }
+    
+    const filtered = employeesToFilter.filter(emp =>
       emp.name.toLowerCase().includes(query.toLowerCase()) ||
       emp.department.toLowerCase().includes(query.toLowerCase())
     );
@@ -154,7 +161,7 @@ const AttendanceForm: React.FC<AttendanceFormProps> = ({ onSubmitSuccess, employ
       <View style={styles.section}>
         <Text style={styles.label}>Select Employee</Text>
         <TouchableOpacity 
-          style={[styles.input, selectedEmployee ? null : styles.placeholderInput]}
+          style={selectedEmployee ? styles.input : {...styles.input, ...styles.placeholderInput}}
           onPress={() => setShowEmployeeModal(true)}
         >
           <Text style={selectedEmployee ? styles.selectedText : styles.placeholderText}>
