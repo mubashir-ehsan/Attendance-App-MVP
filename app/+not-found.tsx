@@ -1,19 +1,28 @@
-import { Link, Stack } from 'expo-router';
+import React from 'react';
 import { StyleSheet } from 'react-native';
+import AuthScreen from '../screens/auth/AuthScreen';
+import { useAuth } from '@/components/auth/AuthProvider';
+import { Stack } from 'expo-router';
 
-import { Text, View } from '@/components/Themed';
+export default function AppRoot() {
+  const { isAuthenticated, user } = useAuth();
 
-export default function NotFoundScreen() {
+  if (!isAuthenticated || !user) {
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <AuthScreen />
+      </>
+    );
+  }
+
   return (
     <>
-      <Stack.Screen options={{ title: 'Oops!' }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>This screen doesn't exist.</Text>
-
-        <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>Go to home screen!</Text>
-        </Link>
-      </View>
+      <Stack.Screen options={{ headerShown: false }} />
+      {/* If authenticated, render the main app */}
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack>
     </>
   );
 }
@@ -24,17 +33,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  link: {
-    marginTop: 15,
-    paddingVertical: 15,
-  },
-  linkText: {
-    fontSize: 14,
-    color: '#2e78b7',
   },
 });
